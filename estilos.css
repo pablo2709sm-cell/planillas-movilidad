@@ -54,3 +54,8 @@ tr.clic{cursor:pointer}tr.clic:hover td{background:var(--soft)}
 .hoja .rojo{color:#B42318;font-weight:700}
 .toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#10223a;color:#fff;padding:12px 18px;border-radius:10px;z-index:10;font-size:15px;max-width:90vw}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}.stack tfoot td::before{content:none}.hoja{padding:12px}.hoja .firmas{gap:14px}.app{margin:8px 0 24px;border-radius:0;border-inline:0}}
+.ficha{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:4px 24px;margin:16px 0 0;padding:0}
+.ficha div{padding:6px 0;border-bottom:1px solid var(--line)}.ficha dt{font-size:13px;color:var(--mut)}.ficha dd{margin:2px 0 0;font-weight:600}
+.caja{border:2px solid var(--sky);border-radius:12px;padding:16px;background:light-dark(#f7fbfe,#0f1e32)}
+.caja h3{color:var(--ink)}
+.caja input{background:var(--card)}
