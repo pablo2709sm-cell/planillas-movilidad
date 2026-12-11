@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Planillas de Movilidad V1.0</title>
+<meta name="theme-color" content="#4fb3e8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Planillas">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/icon-192.png">
+<link rel="apple-touch-icon" href="img/icon-192.png">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<div class="pasos" id="pasos"></div>
+<div class="app">
+  <header class="top">
+    <div class="brand"><div class="logo">M</div><div><h3>Planillas de Movilidad <span class="ver">V1.0</span></h3><small id="quien">Sin sesión</small></div></div>
+    <nav class="nav" id="nav"></nav>
+  </header>
+  <main id="v"><p class="mut">Cargando…</p></main>
+</div>
+<div id="capa"></div>
+<script src="datos.js"></script>
+<script src="lib/exceljs.min.js" defer></script>
+<script src="lib/jspdf.umd.min.js" defer></script>
+<script src="lib/jspdf.plugin.autotable.min.js" defer></script>
+<script src="exportar.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>
