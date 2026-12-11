@@ -1,6 +1,6 @@
 {
-  "name": "Carsa Movilidad",
-  "short_name": "Carsa Movilidad",
+  "name": "Planillas de Movilidad",
+  "short_name": "Planillas de Movilidad",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
