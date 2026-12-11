@@ -203,9 +203,9 @@ function vPlanillas() {
   const u = S.yo, lista = misPlanillas(u).sort((a, b) => b.n - a.n);
   v.innerHTML = `<div class="fila entre"><div><h2>Mis planillas</h2><p class="mut">Siguiente N°: <b class="mono">${codigo(u.dni, u.sig)}</b> · ${lista.length} planilla(s) · S/ ${money(lista.reduce((a, p) => a + p.total, 0))}</p></div>
     <button class="btn pri" id="np">+ Nueva planilla</button></div>
-    <div class="sec">${lista.length ? `<div class="scroll"><table class="stack"><thead><tr><th>N° de planilla</th><th>Emisión</th><th>Periodo</th><th>Empresa</th><th class="num">Viajes</th><th class="num">Total S/</th><th>Descargar</th></tr></thead><tbody>
+    <div class="sec">${lista.length ? `<div class="scroll"><table class="stack"><thead><tr><th>N° de planilla</th><th>Emisión</th><th>Periodo</th><th>Empresa</th><th class="num">Viajes</th><th class="num">Total S/</th><th>Acciones</th></tr></thead><tbody>
     ${lista.map(p => `<tr class="clic" data-id="${p.id}"><td class="mono">${esc(p.codigo)}</td><td>${fTxt(p.emision)}</td><td>${periodo(p)}</td><td>${esc(empresa(p.empresa).rs)}</td><td class="num">${p.lineas.length}</td><td class="num mono">${money(p.total)}</td>
-      <td><button class="btn ch" data-x="${p.id}">Excel</button> <button class="btn ch" data-p="${p.id}">PDF</button> <button class="btn ch" data-ver="${p.id}">Ver</button></td></tr>`).join("")}
+      <td><button class="btn ch pri" data-ed="${p.id}">Editar</button> <button class="btn ch" data-x="${p.id}">Excel</button> <button class="btn ch" data-p="${p.id}">PDF</button> <button class="btn ch" data-ver="${p.id}">Ver</button></td></tr>`).join("")}
     </tbody></table></div>` : `<div class="vacio">Aún no tienes planillas. Crea la primera con <b>+ Nueva planilla</b>.</div>`}</div>`;
   $("#np").onclick = () => { S.edit = null; S.lineas = [{ fecha: hoy(), motivo: "", origen: "", destino: "", monto: "" }]; ir("editor"); };
   $$("tr.clic").forEach(tr => tr.onclick = ev => {
@@ -219,17 +219,32 @@ function vPlanillas() {
 
 function vEditor() {
   const u = S.yo, p = S.edit, L = S.lineas;
+  const f0 = p ? p : { dni: u.dni, nombres: u.nombres, empresa: u.empresa, ceco: u.ceco, cecod: u.cecod, emision: hoy() };
   if (!p && u.sig > 9999) { toast("Llegaste al N° 9999."); return ir("planillas"); }
   v.innerHTML = `<div class="fila entre"><button class="btn" id="vol">← Volver</button>
     <div class="fila">${p ? `<button class="btn" id="bx">Excel</button><button class="btn" id="bp">PDF</button><button class="btn" id="ver">Ver formato</button><button class="btn pel" id="del">Eliminar</button>` : ""}<button class="btn pri" id="gs">${p ? "Guardar cambios" : "Guardar y asignar N°"}</button></div></div>
-  <div class="fila entre sec"><div><h2>Planilla de gastos de movilidad</h2><p class="mut">${esc((p || u).nombres)} · DNI ${esc((p || u).dni)} · ${esc(empresa((p || u).empresa).rs)} · CECO ${esc((p || u).ceco)}</p></div>
-    <div class="cod"><span>N° de planilla</span><b>${p ? esc(p.codigo) : codigo(u.dni, u.sig)}</b><span>${p ? "Emitida " + fTxt(p.emision) : "se asigna al guardar"}</span></div></div>
+  <div class="fila entre sec"><div><h2>Planilla de gastos de movilidad</h2><p class="mut">DNI ${esc(f0.dni)} · ${p ? "Puedes cambiar cualquier dato y volver a descargarla." : "Datos tomados de tu perfil; puedes cambiarlos solo para esta planilla."}</p></div>
+    <div class="cod"><span>N° de planilla</span><b>${p ? esc(p.codigo) : codigo(u.dni, u.sig)}</b><span>${p ? "no cambia al editar" : "se asigna al guardar"}</span></div></div>
+  <form id="fcab" class="grid" style="margin-top:14px" onsubmit="return false">
+    <label>Apellidos y nombres<input name="nombres" value="${esc(f0.nombres)}" required></label>
+    <label>Empresa<select name="empresa">${EMPRESAS.map(e => `<option value="${e.id}" ${e.id == f0.empresa ? "selected" : ""}>${esc(e.rs)}</option>`).join("")}</select></label>
+    <label>CECO<input name="ceco" list="lceco2" value="${esc(f0.ceco)}" inputmode="numeric" required autocomplete="off"></label>
+    <label>Centro de costo<input name="cecod" list="lcecod2" value="${esc(f0.cecod)}" autocomplete="off"></label>
+    <label>Fecha de emisión<input name="emision" type="date" value="${esc(f0.emision)}" required></label>
+    ${p ? `<div style="align-self:end"><button type="button" class="btn ch" id="ffirma">Usar mi firma actual</button></div>` : ""}
+    <datalist id="lceco2">${CECOS.map(([c, n]) => `<option value="${esc(c)}">${esc(n)}</option>`).join("")}</datalist>
+    <datalist id="lcecod2">${CECOS.map(([c, n]) => `<option value="${esc(n)}">${esc(c)}</option>`).join("")}</datalist>
+  </form>
   <div class="sec"><div class="fila entre"><h3>Desplazamientos</h3><span class="mut">Tope diario S/ ${money(p ? p.tope : TOPE)} (4% de la RMV): solo avisa, no bloquea</span></div>
   <div class="scroll" style="margin-top:8px"><table class="stack"><thead><tr><th>Fecha</th><th>Motivo</th><th>Origen</th><th>Destino</th><th class="num">Importe S/</th><th class="num">Total día</th><th></th></tr></thead><tbody id="tb"></tbody>
   <tfoot><tr><td colspan="5" class="num"><b>TOTAL S/</b></td><td class="num mono"><b id="tot"></b></td><td></td></tr></tfoot></table></div>
   <div class="fila" style="margin-top:10px"><button class="btn" id="add">+ Agregar fila</button><button class="btn" id="ret" title="Copia la última fila invirtiendo origen y destino">+ Agregar regreso</button></div></div>
   <div class="sec"><h3>Revisión</h3><div id="rev" style="margin-top:8px"></div></div>`;
-  const tb = $("#tb"), tope = p ? p.tope : TOPE;
+  const tb = $("#tb"), tope = p ? p.tope : TOPE, fc = $("#fcab");
+  fc.ceco.addEventListener("input", () => { const n = CECO_M.get(fc.ceco.value.trim()); if (n) fc.cecod.value = n; });
+  fc.cecod.addEventListener("input", () => { const f = CECOS.filter(([, n]) => n === fc.cecod.value.trim()); if (f.length === 1) fc.ceco.value = f[0][0]; });
+  let firmaNueva = null;
+  if (p) $("#ffirma").onclick = () => { if (!u.firma) return toast("No tienes firma en tu perfil."); firmaNueva = u.firma; toast("Se usará tu firma actual al guardar."); };
   const filas = () => {
     tb.innerHTML = L.map((l, i) => `<tr data-i="${i}"><td><input type="date" data-k="fecha" value="${esc(l.fecha)}"></td>
     <td><input data-k="motivo" value="${esc(l.motivo)}" placeholder="Tarea realizada"></td><td><input data-k="origen" value="${esc(l.origen)}" placeholder="Lugar y dirección"></td>
@@ -263,13 +278,15 @@ function vEditor() {
   }
   $("#gs").onclick = () => {
     const ex = Object.entries(porDia(L)).filter(([, t]) => t > tope).sort();
+    if (!fc.reportValidity()) return;
+    const cab = Object.fromEntries(new FormData(fc)); cab.empresa = +cab.empresa; cab.nombres = cab.nombres.trim(); cab.ceco = cab.ceco.trim(); cab.cecod = cab.cecod.trim();
     const grabar = () => {
       const lin = L.map(l => ({ fecha: l.fecha, motivo: l.motivo.trim(), origen: l.origen.trim(), destino: l.destino.trim(), monto: Math.round(Number(l.monto) * 100) / 100 }))
         .sort((a, b) => a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : 0);
       const tot = Math.round(lin.reduce((a, l) => a + l.monto, 0) * 100) / 100;
-      if (p) { Object.assign(p, { lineas: lin, total: tot, actualizado: new Date().toISOString() }); S.lineas = lin.map(l => ({ ...l })); toast("Cambios guardados."); ir("editor"); }
+      if (p) { Object.assign(p, cab, firmaNueva ? { firma: firmaNueva } : {}, { lineas: lin, total: tot, actualizado: new Date().toISOString() }); S.lineas = lin.map(l => ({ ...l })); toast("Cambios guardados."); ir("editor"); }
       else {
-        const np = { id: Date.now(), uid: u.id, n: u.sig, codigo: codigo(u.dni, u.sig), emision: hoy(), dni: u.dni, nombres: u.nombres, empresa: u.empresa, ceco: u.ceco, cecod: u.cecod,
+        const np = { id: Date.now(), uid: u.id, n: u.sig, codigo: codigo(u.dni, u.sig), dni: u.dni, ...cab,
           firma: u.firma, tope: TOPE, lineas: lin, total: tot, creado: new Date().toISOString() };
         u.sig++; S.planillas.push(np); S.edit = np; S.lineas = lin.map(l => ({ ...l })); toast(`Planilla ${np.codigo} creada.`); ir("editor");
       }
