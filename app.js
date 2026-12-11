@@ -223,16 +223,17 @@ function vEditor() {
   if (!p && u.sig > 9999) { toast("Llegaste al N° 9999."); return ir("planillas"); }
   v.innerHTML = `<div class="fila entre"><button class="btn" id="vol">← Volver</button>
     <div class="fila">${p ? `<button class="btn" id="bx">Excel</button><button class="btn" id="bp">PDF</button><button class="btn" id="ver">Ver formato</button><button class="btn pel" id="del">Eliminar</button>` : ""}</div></div>
-  <div class="fila entre sec"><div><h2>Planilla de gastos de movilidad</h2><p class="mut">DNI ${esc(f0.dni)} · ${p ? "Puedes cambiar los desplazamientos cuando quieras y volver a descargarla." : "Datos tomados de tu perfil. Para cambiarlos, edita «Mi perfil»."}</p></div>
+  <div class="fila entre sec"><div><h2>Planilla de gastos de movilidad</h2><p class="mut">DNI ${esc(f0.dni)} · ${p ? "Puedes cambiar la fecha de emisión y los desplazamientos cuando quieras, y volver a descargarla." : "Datos tomados de tu perfil. Para cambiarlos, edita «Mi perfil»."}</p></div>
     <div class="cod"><span>N° de planilla</span><b>${p ? esc(p.codigo) : codigo(u.dni, u.sig)}</b><span>${p ? "no cambia al editar" : "se asigna al guardar"}</span></div></div>
   <dl class="ficha">
     <div><dt>Apellidos y nombres</dt><dd>${esc(f0.nombres)}</dd></div>
     <div><dt>Empresa</dt><dd>${esc(empresa(f0.empresa).rs)}</dd></div>
     <div><dt>CECO</dt><dd>${esc(f0.ceco)}</dd></div>
     <div><dt>Centro de costo</dt><dd>${esc(f0.cecod || "—")}</dd></div>
-    <div><dt>Fecha de emisión</dt><dd>${fTxt(f0.emision)}</dd></div>
   </dl>
-  <section class="caja sec" aria-label="Ingreso de desplazamientos"><div class="fila entre"><h3>Ingresa tus desplazamientos</h3><span class="mut">Tope diario S/ ${money(p ? p.tope : TOPE)} (4% de la RMV): solo avisa, no bloquea</span></div>
+  <section class="caja sec" aria-label="Ingreso de desplazamientos"><div class="fila entre"><h3>Ingresa tus datos</h3><span class="mut">Tope diario S/ ${money(p ? p.tope : TOPE)} (4% de la RMV): solo avisa, no bloquea</span></div>
+  <label style="max-width:240px;margin-top:10px">Fecha de emisión<input type="date" id="femi" value="${esc(f0.emision)}" required></label>
+  <h3 style="margin-top:16px;font-size:16px">Desplazamientos</h3>
   <div class="scroll" style="margin-top:8px"><table class="stack"><thead><tr><th>Fecha</th><th>Motivo</th><th>Origen</th><th>Destino</th><th class="num">Importe S/</th><th class="num">Total día</th><th></th></tr></thead><tbody id="tb"></tbody>
   <tfoot><tr><td colspan="5" class="num"><b>TOTAL S/</b></td><td class="num mono"><b id="tot"></b></td><td></td></tr></tfoot></table></div>
   <div class="fila" style="margin-top:10px"><button class="btn" id="add">+ Agregar fila</button><button class="btn" id="ret" title="Copia la última fila invirtiendo origen y destino">+ Agregar regreso</button><span style="flex:1"></span>${p ? `<button class="btn ch" id="ffirma" title="Pone en esta planilla la firma que tienes ahora en tu perfil">Usar mi firma actual</button>` : ""}<button class="btn pri" id="gs">${p ? "Guardar cambios" : "Guardar y asignar N°"}</button></div></section>
@@ -273,7 +274,8 @@ function vEditor() {
   }
   $("#gs").onclick = () => {
     const ex = Object.entries(porDia(L)).filter(([, t]) => t > tope).sort();
-    const cab = { nombres: f0.nombres, empresa: f0.empresa, ceco: f0.ceco, cecod: f0.cecod, emision: f0.emision };
+    const cab = { nombres: f0.nombres, empresa: f0.empresa, ceco: f0.ceco, cecod: f0.cecod, emision: $("#femi").value };
+    if (!cab.emision) return toast("Indica la fecha de emisión.");
     const grabar = () => {
       const lin = L.map(l => ({ fecha: l.fecha, motivo: l.motivo.trim(), origen: l.origen.trim(), destino: l.destino.trim(), monto: Math.round(Number(l.monto) * 100) / 100 }))
         .sort((a, b) => a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : 0);
